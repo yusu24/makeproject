@@ -1,0 +1,6 @@
+﻿
+> frontend@0.0.0 build
+> vue-tsc -b && vite build
+
+src/pages/retail/reports/PayablesReceivables.vue(33,7): error TS6133: 'isFetchingPayments' is declared but its value is never read.
+src/pages/retail/ReturnModal.vue(9,3): error TS6133: 'Banknote' is declared but its value is never read.

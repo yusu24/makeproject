@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+
+@theme {
+    --color-primary: #b66dff;
+    --color-primary-dark: #9a55ff;
+    --color-secondary: #a346ff;
+    --color-pink: #fe7096;
+    --color-blue: #047edf;
+    --color-green: #07cdae;
+    --color-light-bg: #f2f2f9;
+    --font-sans: 'Roboto', sans-serif;
+    --font-heading: 'Roboto', sans-serif;
+}
+
+@layer base {
+    html, body, #app {
+        @apply h-full w-full overflow-hidden m-0 p-0 box-border;
+    }
+
+    * {
+        @apply box-border;
+    }
+
+    body {
+        font-family: 'Roboto', sans-serif;
+        @apply bg-[#f2f2f9] text-gray-700 tracking-[0.015em] leading-relaxed;
+    }
+    
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Roboto', sans-serif;
+        @apply tracking-[0.01em] font-semibold;
+    }
+}
+
+@layer components {
+    /* Fonts Fallback */
+    .font-heading { font-family: 'Roboto', sans-serif !important; }
+    .font-sans { font-family: 'Roboto', sans-serif !important; }
+
+    /* Core Styles */
+    .premium-title {
+        @apply font-bold tracking-[0.01em] text-gray-800;
+        font-family: 'Roboto', sans-serif !important;
+    }
+    
+    .premium-subtitle {
+        @apply text-gray-400 font-medium;
+    }
+
+    /* Purple Admin Style Cards */
+    .purple-card {
+        @apply bg-white rounded-lg shadow-[0_5px_20px_rgba(0,0,0,0.05)] border-0 transition-all duration-300;
+    }
+    
+    /* Gradient KPI Cards */
+    .card-gradient-pink {
+        @apply bg-gradient-to-r from-[#ffbf96] to-[#fe7096] text-white rounded-lg shadow-lg relative overflow-hidden;
+    }
+    .card-gradient-blue {
+        @apply bg-gradient-to-r from-[#90caf9] to-[#047edf] text-white rounded-lg shadow-lg relative overflow-hidden;
+    }
+    .card-gradient-green {
+        @apply bg-gradient-to-r from-[#84d9d2] to-[#07cdae] text-white rounded-lg shadow-lg relative overflow-hidden;
+    }
+
+    .card-decoration {
+        @apply absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none;
+    }
+
+    /* Buttons - Standardized & Highly Visible */
+    .btn-purple {
+        @apply px-6 py-2.5 bg-gradient-to-r from-[#da8cff] to-[#9a55ff] text-white rounded-md shadow-md hover:shadow-lg transition-all duration-300 font-bold text-sm flex items-center justify-center gap-2 hover:-translate-y-0.5 active:translate-y-0 border-0 cursor-pointer;
+    }
+    
+    .btn-outline-purple {
+        @apply px-5 py-2.5 bg-transparent border-2 border-[#b66dff] text-[#b66dff] rounded-md hover:bg-[#b66dff] hover:text-white transition-all duration-300 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer;
+    }
+
+    .btn-secondary {
+        @apply px-5 py-2.5 bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200 transition-all duration-300 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer;
+    }
+
+    .btn-ghost {
+        @apply px-4 py-2 text-gray-400 hover:text-[#b66dff] transition-all duration-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer;
+    }
+
+    .btn-icon {
+        @apply w-9 h-9 flex items-center justify-center bg-white text-gray-400 rounded-md hover:text-[#b66dff] transition-all duration-300 cursor-pointer shadow-sm;
+    }
+
+    /* Sidebar Links (Purple Style) */
+    .sidebar-link {
+        @apply flex items-center gap-3 px-4 py-3.5 transition-all duration-300 text-gray-500 hover:text-[#b66dff] cursor-pointer font-semibold text-sm;
+    }
+
+    .sidebar-link-active {
+        @apply text-[#b66dff];
+    }
+    
+    .sidebar-active-indicator {
+        @apply absolute right-0 top-1/2 -translate-y-1/2 w-1 h-3/5 bg-[#b66dff] rounded-l-full;
+    }
+
+    /* Modern Table (Purple Style) */
+    .purple-table-container {
+        @apply w-full overflow-x-auto rounded-lg bg-white shadow-[0_5px_20px_rgba(0,0,0,0.03)];
+    }
+    
+    .purple-table {
+        @apply w-full text-left border-collapse;
+    }
+    
+    .purple-table thead {
+        @apply border-b border-gray-100;
+    }
+    
+    .purple-table th {
+        @apply px-6 py-4 text-xs font-bold uppercase tracking-[0.05em] text-gray-500;
+        font-family: 'Roboto', sans-serif !important;
+    }
+    
+    .purple-table tr {
+        @apply border-b border-gray-50 hover:bg-gray-50/50 transition-all duration-200;
+    }
+    
+    .purple-table td {
+        @apply px-6 py-4 text-sm align-middle text-gray-600;
+    }
+
+    /* Badges */
+    .badge-soft {
+        @apply inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-bold tracking-wide;
+    }
+    .badge-purple { @apply bg-purple-50 text-purple-600; }
+    .badge-pink { @apply bg-pink-50 text-pink-600; }
+    .badge-blue { @apply bg-blue-50 text-blue-600; }
+    .badge-green { @apply bg-green-50 text-green-600; }
+}
+
+/* Page Entry Animations */
+.animate-in {
+    animation: fadeSlideIn 0.5s ease-out;
+}
+
+@keyframes fadeSlideIn {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+}

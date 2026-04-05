@@ -1,0 +1,42 @@
+
+   INFO  Seeding database.  
+
+  Database\Seeders\SubscriptionPlanSeeder  RUNNING  
+Starting Seeder Loop...
+Creating plan: Basic
+Error seeding Plans: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: subscription_plans.id (Connection: sqlite, Database: c:/Users/User/.gemini/antigravity/scratch/makeproject/backend/database/retail_absolute_fresh.sqlite, SQL: insert into "subscription_plans" ("name", "duration_days", "price", "max_staff", "features_json", "updated_at", "created_at") values (Basic, 30, 100000, 5, ["basic_report","limited_storage"], 2026-03-20 11:59:12, 2026-03-20 11:59:12))
+  Database\Seeders\SubscriptionPlanSeeder  51 ms DONE  
+
+  Database\Seeders\AdminSeeder  RUNNING  
+Error seeding Admin: SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: users.id (Connection: sqlite, Database: c:/Users/User/.gemini/antigravity/scratch/makeproject/backend/database/retail_absolute_fresh.sqlite, SQL: insert into "users" ("email", "name", "password", "role", "email_verified_at", "updated_at", "created_at") values (needleproject240696@gmail.com, Super Admin, $2y$12$Qh7AqQF.1cT9eu4LjOtxnuo7UQVABQIdwU4StBti2TfwWxWNZSBcC, super_admin, 2026-03-20 11:59:12, 2026-03-20 11:59:12, 2026-03-20 11:59:12))
+  Database\Seeders\AdminSeeder  390 ms DONE  
+
+  Database\Seeders\TenantSeeder  RUNNING  
+  Database\Seeders\TenantSeeder  1 ms DONE  
+
+  Database\Seeders\JasaOperationalSeeder  RUNNING  
+  Database\Seeders\JasaOperationalSeeder  5 ms DONE  
+
+  Database\Seeders\RetailDummySeeder  RUNNING  
+
+   Illuminate\Database\QueryException 
+
+  SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: subscription_plans.id (Connection: sqlite, Database: c:/Users/User/.gemini/antigravity/scratch/makeproject/backend/database/retail_absolute_fresh.sqlite, SQL: insert into "subscription_plans" ("name", "price", "duration_days", "max_staff", "features_json", "updated_at", "created_at") values (Pro, 500000, 30, 50, ["all_modules","support"], 2026-03-20 11:59:12, 2026-03-20 11:59:12))
+
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:838
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  1   vendor\laravel\framework\src\Illuminate\Database\Connection.php:584
+      PDOException::("SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: subscription_plans.id")
+
+  2   vendor\laravel\framework\src\Illuminate\Database\Connection.php:584
+      PDOStatement::execute()
+

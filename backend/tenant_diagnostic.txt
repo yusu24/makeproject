@@ -1,0 +1,51 @@
+=== TENANT DATA DIAGNOSTIC REPORT ===
+
+TENANTS IN SYSTEM:
+  ID: 3c926e4f-2946-4239-993f-c4d9f380b9bf
+  Name: Jasa Demo Tenant
+  Category: jasa
+
+  ID: 460c3bc7-7921-4a65-b2aa-e483006a369c
+  Name: Budidaya Demo Tenant
+  Category: budidaya
+
+  ID: 4bc6ce66-7b68-43ba-b4fa-c350f7788cb1
+  Name: Manufaktur Demo Tenant
+  Category: manufaktur
+
+  ID: 9e54a652-944a-4a21-9860-29368d6d6318
+  Name: Retail Demo Tenant
+  Category: retail
+
+
+RETAIL DATA DISTRIBUTION:
+
+Products by Tenant:
+  Retail Demo Tenant: 1 products
+
+Categories by Tenant:
+  Retail Demo Tenant: 1 categories
+
+Suppliers by Tenant:
+  Retail Demo Tenant: 1 suppliers
+
+Purchase Orders by Tenant:
+  Retail Demo Tenant: 3 POs
+
+
+USER-TENANT ASSOCIATIONS:
+
+User: needleproject240696@gmail.com
+  -> NO TENANT ASSOCIATIONS!
+
+User: owner.budidaya@needle.com
+  -> Has access to: Budidaya Demo Tenant (budidaya) [ID: 460c3bc7-7921-4a65-b2aa-e483006a369c]
+
+User: owner.jasa@needle.com
+  -> Has access to: Jasa Demo Tenant (jasa) [ID: 3c926e4f-2946-4239-993f-c4d9f380b9bf]
+
+User: owner.retail@needle.com
+  -> Has access to: Retail Demo Tenant (retail) [ID: 9e54a652-944a-4a21-9860-29368d6d6318]
+
+User: owner.manufaktur@needle.com
+  -> Has access to: Manufaktur Demo Tenant (manufaktur) [ID: 4bc6ce66-7b68-43ba-b4fa-c350f7788cb1]
