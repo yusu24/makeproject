@@ -27,8 +27,8 @@ Route::middleware('auth:sanctum')->group(function () {
 // Super Admin Routes
 Route::middleware(['auth:sanctum', \App\Http\Middleware\AdminMiddleware::class])->prefix('admin')->group(function () {
     Route::get('/stats', [\App\Http\Controllers\Admin\Api\AdminDashboardController::class, 'stats']);
-    Route::get('/tenants', [\App\Http\Controllers\Admin\Api\AdminDashboardController::class, 'tenants']);
-    Route::get('/users', [\App\Http\Controllers\Admin\Api\AdminDashboardController::class, 'users']);
+    Route::get('/tenants', [\App\Http\Controllers\Admin\Api\TenantController::class, 'index']);
+    Route::apiResource('/tenants', \App\Http\Controllers\Admin\Api\TenantController::class)->except(['index']);
     Route::apiResource('/saas-admins', \App\Http\Controllers\Admin\Api\SaasAdminController::class);
     Route::apiResource('/subscription-plans', \App\Http\Controllers\Admin\Api\SubscriptionPlanController::class);
 });

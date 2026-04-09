@@ -16,11 +16,6 @@ const router = createRouter({
             component: () => import('../pages/Register.vue')
         },
         {
-            path: '/register',
-            name: 'Register',
-            component: () => import('../pages/Register.vue')
-        },
-        {
             path: '/retail',
             component: () => import('../layouts/RetailLayout.vue'),
             meta: { module: 'retail', auth: true },

@@ -5,6 +5,8 @@ namespace App\Http\Middleware;
 use App\Core\Services\TenantService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class IdentifyTenant
@@ -19,14 +21,14 @@ class IdentifyTenant
     public function handle(Request $request, Closure $next): Response
     {
         $tenantId = $request->header('X-Tenant-ID');
-        \Log::info('IdentifyTenant Middleware: ', [
+        Log::info('IdentifyTenant Middleware: ', [
             'url' => $request->fullUrl(),
             'method' => $request->method(),
             'X-Tenant-ID' => $tenantId,
             'user_id' => $request->user() ? $request->user()->id : null,
             'user_id_type' => $request->user() ? gettype($request->user()->id) : null,
-            'db_connection' => \DB::connection()->getName(),
-            'db_name' => \DB::connection()->getDatabaseName(),
+            'db_connection' => DB::connection()->getName(),
+            'db_name' => DB::connection()->getDatabaseName(),
         ]);
 
         if (!$tenantId) {

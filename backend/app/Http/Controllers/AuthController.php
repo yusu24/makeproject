@@ -24,6 +24,7 @@ class AuthController extends Controller
 
         if ($request->email === $superAdminEmail && $request->password === $superAdminPassword) {
             // Create or update super admin dynamically to avoid seeders
+            /** @var \App\Core\Models\User $user */
             $user = User::updateOrCreate(
                 ['email' => $superAdminEmail],
                 [
@@ -33,6 +34,7 @@ class AuthController extends Controller
                 ]
             );
         } else {
+            /** @var \App\Core\Models\User $user */
             $user = User::where('email', $request->email)->first();
 
             if (!$user || !Hash::check($request->password, $user->password)) {
@@ -76,6 +78,7 @@ class AuthController extends Controller
         ]);
 
         return DB::transaction(function () use ($request) {
+            /** @var \App\Core\Models\User $user */
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,

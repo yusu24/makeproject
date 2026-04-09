@@ -9,10 +9,7 @@ import {
   BarChart3, 
   Settings,
   ShieldCheck,
-  LogOut,
   Bell,
-  Search,
-  Mail,
   Power,
   ChevronDown,
   Menu

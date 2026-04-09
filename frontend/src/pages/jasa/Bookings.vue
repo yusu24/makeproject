@@ -36,9 +36,7 @@ const statusOptions = [
   { value: 'canceled', label: 'Dibatalkan' },
 ];
 
-const statusLabel: Record<string, string> = {
-  pending: 'Menunggu', confirmed: 'Dikonfirmasi', on_process: 'Diproses', completed: 'Selesai', canceled: 'Dibatalkan',
-};
+
 
 const fetchBookings = async () => {
   loading.value = true;

@@ -1,128 +1,182 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { 
   Users, 
   Search, 
-  Filter, 
-  MoreVertical, 
   CheckCircle, 
-  AlertCircle,
   Ban,
   X,
   Plus,
   LogIn,
-  LayoutDashboard,
-  ShieldCheck
+  ShieldCheck,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-vue-next';
 import { useRouter } from 'vue-router';
+import api from '../core/api/api';
 
 const router = useRouter();
 
+const isLoading = ref(true);
+const tenantsList = ref<any[]>([]);
+const availablePlans = ref<any[]>([]);
 const searchQuery = ref('');
 const selectedCategory = ref('All');
 const selectedStatus = ref('All');
 const showAddModal = ref(false);
+const showEditModal = ref(false);
 
 const categories = ['All', 'Jasa', 'Retail', 'Budidaya', 'Manufaktur'];
-const statuses = ['All', 'Active', 'Suspend', 'Trial'];
-const plans = ['Basic', 'Pro', 'Enterprise'];
+const statuses = ['All', 'Active', 'Suspended', 'Trial', 'Expired'];
 
-// Form Data
+// Form Data - Changed field names to match backend expectations
 const newOwner = ref({
   name: '',
+  owner_name: '',
   email: '',
   password: '',
   category: 'Retail',
-  plan: 'Pro'
+  subscription_plan_id: ''
 });
 
-const owners = ref([
-  { id: 1, name: 'Sanjaya Furniture', email: 'owner@sanjaya.com', category: 'Retail', plan: 'Enterprise', status: 'Active', userCount: 12, joinDate: '2025-01-15', expiry: '2026-01-15' },
-  { id: 2, name: 'CleanUp Services', email: 'contact@cleanup.id', category: 'Jasa', plan: 'Pro', status: 'Active', userCount: 5, joinDate: '2025-02-10', expiry: '2026-02-10' },
-  { id: 3, name: 'AgroKita Farm', email: 'admin@agrokita.co', category: 'Budidaya', plan: 'Basic', status: 'Trial', userCount: 2, joinDate: '2026-02-01', expiry: '2026-03-01' },
-  { id: 4, name: 'Logos Manufacture', email: 'hr@logos.com', category: 'Manufaktur', plan: 'Enterprise', status: 'Suspend', userCount: 25, joinDate: '2024-11-20', expiry: '2025-11-20' },
-  { id: 5, name: 'Bhakti Retail', email: 'bhakti@retail.com', category: 'Retail', plan: 'Pro', status: 'Active', userCount: 8, joinDate: '2025-03-05', expiry: '2026-03-05' },
-]);
+const currentTenant = ref<any>(null);
+
+const fetchData = async () => {
+    isLoading.value = true;
+    try {
+        const [tenantsRes, plansRes] = await Promise.all([
+            api.get('/admin/tenants'),
+            api.get('/admin/subscription-plans')
+        ]);
+        tenantsList.value = (tenantsRes as any).data || tenantsRes;
+        availablePlans.value = (plansRes as any).data || plansRes || [];
+        
+        // Default plan for new tenant
+        if (availablePlans.value.length > 0) {
+            newOwner.value.subscription_plan_id = availablePlans.value[0].id;
+        }
+    } catch (e) {
+        console.error('Fetch data error:', e);
+    } finally {
+        isLoading.value = false;
+    }
+};
+
+onMounted(fetchData);
 
 const filteredOwners = computed(() => {
-  return owners.value.filter(owner => {
-    const matchesSearch = owner.name.toLowerCase().includes(searchQuery.value.toLowerCase()) || 
-                         owner.email.toLowerCase().includes(searchQuery.value.toLowerCase());
-    const matchesCategory = selectedCategory.value === 'All' || owner.category === selectedCategory.value;
-    const matchesStatus = selectedStatus.value === 'All' || owner.status === selectedStatus.value;
+  const list = Array.isArray(tenantsList.value) ? tenantsList.value : [];
+  return list.filter(tenant => {
+    const matchesSearch = tenant.name?.toLowerCase().includes(searchQuery.value.toLowerCase()) || 
+                         tenant.owner?.email?.toLowerCase().includes(searchQuery.value.toLowerCase());
+    const matchesCategory = selectedCategory.value === 'All' || tenant.category?.toLowerCase() === selectedCategory.value.toLowerCase();
+    const matchesStatus = selectedStatus.value === 'All' || tenant.status?.toLowerCase() === selectedStatus.value.toLowerCase();
     return matchesSearch && matchesCategory && matchesStatus;
   });
 });
 
 const getCategoryIcon = (category: string) => {
-  switch (category) {
-    case 'Retail': return '🛒';
-    case 'Jasa': return '🛠️';
-    case 'Budidaya': return '🌱';
-    case 'Manufaktur': return '🏭';
+  switch (category?.toLowerCase()) {
+    case 'retail': return '🛒';
+    case 'jasa': return '🛠️';
+    case 'budidaya': return '🌱';
+    case 'manufaktur': return '🏭';
     default: return '📁';
   }
 };
 
-const handleAddOwner = () => {
-    owners.value.push({
-        id: owners.value.length + 1,
-        name: newOwner.value.name,
-        email: newOwner.value.email,
-        category: newOwner.value.category,
-        plan: newOwner.value.plan,
-        status: 'Active',
-        userCount: 1,
-        joinDate: new Date().toISOString().split('T')[0]!,
-        expiry: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0]!
-    });
-    showAddModal.value = false;
-    newOwner.value = { name: '', email: '', password: '', category: 'Retail', plan: 'Pro' };
-};
-
-const handleImpersonate = (owner: any) => {
+const handleImpersonate = (tenant: any) => {
     const currentUser = localStorage.getItem('user');
     localStorage.setItem('impersonating', 'true');
     localStorage.setItem('original_role', 'super_admin');
     localStorage.setItem('original_user', currentUser || '');
+    
     localStorage.setItem('user', JSON.stringify({
-        name: owner.name,
-        email: owner.email,
+        name: tenant.owner?.name || tenant.name,
+        email: tenant.owner?.email,
         role: 'owner',
-        category: owner.category.toLowerCase()
+        category: tenant.category?.toLowerCase()
     }));
 
-    let tenantId = '';
-    const cat = owner.category.toLowerCase();
-    if (cat === 'retail') tenantId = '9e54a652-944a-4a21-9860-29368d6d6318';
-    else if (cat === 'jasa') tenantId = '3c926e4f-2946-4a21-9860-29368d6d6318';
-    else if (cat === 'budidaya') tenantId = '460c3bc7-7921-4a65-b2aa-e483006a369c';
-    else if (cat === 'manufaktur') tenantId = '4bc6ce66-7b68-43ba-b4fa-c350f7788cb1';
-    
-    if (tenantId) localStorage.setItem('tenant_id', tenantId);
+    if (tenant.id) localStorage.setItem('tenant_id', tenant.id);
 
+    const cat = tenant.category?.toLowerCase();
     if (cat === 'retail') router.push('/retail/dashboard');
     else if (cat === 'budidaya') router.push('/budidaya/dashboard');
     else if (cat === 'jasa') router.push('/jasa/dashboard');
     else if (cat === 'manufaktur') router.push('/manufaktur/dashboard');
-    else alert(`Dashboard for ${owner.category} is under construction.`);
+    else alert(`Dashboard for ${tenant.category} is under construction.`);
+};
+
+const handleAddOwner = async () => {
+    try {
+        await api.post('/admin/tenants', newOwner.value);
+        showAddModal.value = false;
+        fetchData();
+        // Reset form
+        newOwner.value = {
+            name: '',
+            owner_name: '',
+            email: '',
+            password: '',
+            category: 'Retail',
+            subscription_plan_id: availablePlans.value[0]?.id || ''
+        };
+    } catch (e: any) {
+        console.error(e);
+        alert(e.response?.data?.message || 'Gagal membuat tenant baru');
+    }
+};
+
+const openEditModal = (tenant: any) => {
+    currentTenant.value = {
+        id: tenant.id,
+        name: tenant.name,
+        category: tenant.category,
+        subscription_plan_id: tenant.subscription_plan_id,
+        status: tenant.status
+    };
+    showEditModal.value = true;
+};
+
+const handleUpdateTenant = async () => {
+    try {
+        await api.put(`/admin/tenants/${currentTenant.value.id}`, currentTenant.value);
+        showEditModal.value = false;
+        fetchData();
+    } catch (e: any) {
+        console.error(e);
+        alert(e.response?.data?.message || 'Gagal memperbarui tenant');
+    }
+};
+
+const updateStatus = async (tenant: any, status: string) => {
+    try {
+        await api.put(`/admin/tenants/${tenant.id}`, { status });
+        fetchData();
+    } catch (e: any) {
+        console.error(e);
+        alert('Gagal mengubah status tenant');
+    }
 };
 </script>
 
 <template>
-  <div class="space-y-8 pb-12 animate-in">
+  <div class="space-y-8 pb-12 animate-in mt-2">
     <!-- Header Section -->
     <div class="flex items-center gap-3">
         <div class="w-10 h-10 bg-[#b66dff] rounded-lg flex items-center justify-center text-white shadow-md">
             <Users :size="20" />
         </div>
         <div>
-            <h2 class="text-xl font-bold text-gray-800">Owner management</h2>
+            <h2 class="text-xl font-bold text-gray-800 tracking-tight">Manajemen owner</h2>
+            <p class="text-xs text-gray-400 mt-1 font-medium italic">Kelola seluruh tenant dan langganan bisnis yang aktif</p>
         </div>
         <div class="ml-auto">
             <button @click="showAddModal = true" class="btn-purple">
                 <Plus :size="18" />
-                Add new owner
+                Tambah tenant baru
             </button>
         </div>
     </div>
@@ -134,7 +188,7 @@ const handleImpersonate = (owner: any) => {
         <input 
           v-model="searchQuery"
           type="text" 
-          placeholder="Search by business name or email..." 
+          placeholder="Cari berdasarkan nama bisnis atau email..." 
           class="w-full bg-gray-50 border border-gray-100 rounded-md pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#b66dff]/10 focus:border-[#b66dff] transition-all"
         />
       </div>
@@ -143,7 +197,7 @@ const handleImpersonate = (owner: any) => {
         <div class="relative min-w-[140px]">
           <select 
             v-model="selectedCategory"
-            class="w-full bg-white border border-gray-200 rounded-md px-4 py-2.5 text-xs font-bold text-gray-500 appearance-none cursor-pointer focus:outline-none focus:border-[#b66dff]"
+            class="w-full bg-white border border-gray-200 rounded-md px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest appearance-none cursor-pointer focus:outline-none focus:border-[#b66dff]"
           >
             <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
           </select>
@@ -153,7 +207,7 @@ const handleImpersonate = (owner: any) => {
         <div class="relative min-w-[140px]">
           <select 
             v-model="selectedStatus"
-            class="w-full bg-white border border-gray-200 rounded-md px-4 py-2.5 text-xs font-bold text-gray-500 appearance-none cursor-pointer focus:outline-none focus:border-[#b66dff]"
+            class="w-full bg-white border border-gray-200 rounded-md px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest appearance-none cursor-pointer focus:outline-none focus:border-[#b66dff]"
           >
             <option v-for="st in statuses" :key="st" :value="st">{{ st }}</option>
           </select>
@@ -167,83 +221,95 @@ const handleImpersonate = (owner: any) => {
       <table class="purple-table">
         <thead>
           <tr>
-            <th class="pl-6">Owner Identity</th>
-            <th>Industry</th>
-            <th>Subscription</th>
-            <th>Usage</th>
-            <th>Status</th>
-            <th>Joined Date</th>
-            <th class="text-right pr-6">Action</th>
+            <th class="pl-8 font-bold uppercase tracking-widest">Identitas unit</th>
+            <th class="font-bold uppercase tracking-widest">Sektor industri</th>
+            <th class="font-bold uppercase tracking-widest">Paket langganan</th>
+            <th class="font-bold uppercase tracking-widest">Status</th>
+            <th class="font-bold uppercase tracking-widest">Terdaftar</th>
+            <th class="text-right pr-8 font-bold uppercase tracking-widest">Aksi</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="owner in filteredOwners" :key="owner.id">
-            <td class="pl-6 py-4">
+        <tbody v-if="!isLoading">
+          <tr v-for="tenant in filteredOwners" :key="tenant.id">
+            <td class="pl-8 py-4">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center font-bold text-[#b66dff] shadow-sm text-sm">
-                  {{ owner.name.charAt(0) }}
+                <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center font-bold text-[#b66dff] shadow-sm text-sm border border-purple-100">
+                  {{ (tenant.name || 'T').charAt(0).toUpperCase() }}
                 </div>
                 <div>
-                  <p class="text-sm font-bold text-gray-700">{{ owner.name }}</p>
-                  <p class="text-[10px] text-gray-400 font-bold tracking-tight">{{ owner.email }}</p>
+                  <p class="text-xs font-bold text-gray-800 tracking-tight">{{ tenant.name }}</p>
+                  <p class="text-[10px] text-gray-400 font-bold italic">{{ tenant.owner?.email || 'No email' }}</p>
                 </div>
               </div>
             </td>
             <td>
               <div class="flex items-center gap-2">
-                <span class="text-lg">{{ getCategoryIcon(owner.category) }}</span>
-                <span class="text-xs font-bold text-gray-500">{{ owner.category }}</span>
+                <span class="text-lg">{{ getCategoryIcon(tenant.category) }}</span>
+                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{{ tenant.category }}</span>
               </div>
             </td>
             <td>
               <span :class="[
-                'badge-soft',
-                owner.plan === 'Enterprise' ? 'badge-purple' : (owner.plan === 'Pro' ? 'badge-blue' : 'badge-pink')
+                'badge-soft text-[10px] uppercase font-bold',
+                tenant.subscription_plan?.name === 'Enterprise' ? 'badge-purple' : (tenant.subscription_plan?.name === 'Pro' ? 'badge-blue' : 'badge-pink')
               ]">
-                {{ owner.plan }}
+                {{ tenant.subscription_plan?.name || 'No Plan' }}
               </span>
             </td>
             <td>
-              <div class="flex flex-col">
-                <span class="text-xs font-bold text-gray-600">{{ owner.userCount }} Staff</span>
-                <span class="text-[10px] font-bold text-gray-300">Active seats</span>
-              </div>
-            </td>
-            <td>
-              <span :class="['badge-soft', owner.status === 'Active' ? 'badge-green' : (owner.status === 'Suspend' ? 'badge-pink' : 'badge-blue')]">
-                {{ owner.status }}
+              <span :class="['badge-soft text-[10px] uppercase font-bold', tenant.status?.toLowerCase() === 'active' ? 'badge-green' : (tenant.status?.toLowerCase() === 'suspended' ? 'badge-pink' : 'badge-blue')]">
+                {{ tenant.status }}
               </span>
             </td>
             <td>
-                <span class="text-xs font-bold text-gray-500">{{ owner.joinDate }}</span>
+                <span class="text-[10px] font-bold text-gray-400 italic">
+                    {{ tenant.created_at ? new Date(tenant.created_at).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) : '-' }}
+                </span>
             </td>
-            <td class="pr-6 text-right">
+            <td class="pr-8 text-right">
               <div class="flex justify-end gap-2">
-                <button class="btn-icon" title="Activate">
+                <button @click="updateStatus(tenant, 'active')" class="btn-icon bg-green-50/50 hover:bg-green-100/50" title="Aktifkan">
                   <CheckCircle :size="16" class="text-green-500" />
                 </button>
-                <button class="btn-icon" title="Suspend">
+                <button @click="updateStatus(tenant, 'suspended')" class="btn-icon bg-pink-50/50 hover:bg-pink-100/50" title="Suspend">
                   <Ban :size="16" class="text-pink-500" />
                 </button>
-                <button @click="handleImpersonate(owner)" class="btn-purple !py-2 !px-2.5" title="Login as tenant">
+                <button @click="openEditModal(tenant)" class="btn-icon bg-blue-50/50 hover:bg-blue-100/50" title="Edit Tenant">
+                  <Pencil :size="16" class="text-blue-500" />
+                </button>
+                <button @click="handleImpersonate(tenant)" class="btn-purple !py-2 !px-2.5 shadow-lg shadow-purple-500/20" title="Login sebagai tenant">
                   <LogIn :size="16" />
                 </button>
               </div>
             </td>
           </tr>
+          <tr v-if="filteredOwners.length === 0">
+              <td colspan="6" class="text-center py-20">
+                  <div class="flex flex-col items-center opacity-30">
+                      <ShieldCheck :size="48" class="mb-4" />
+                      <p class="text-xs font-bold uppercase tracking-[0.3em]">Tidak ada tenant yang ditemukan</p>
+                  </div>
+              </td>
+          </tr>
+        </tbody>
+        <tbody v-else>
+            <tr v-for="i in 5" :key="i">
+                <td colspan="6" class="p-6">
+                    <div class="h-10 bg-gray-50 rounded-xl animate-pulse"></div>
+                </td>
+            </tr>
         </tbody>
       </table>
       
       <!-- Pagination -->
-      <div class="px-6 py-4 border-t border-gray-50 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-50/30">
-        <p class="text-[10px] font-bold text-gray-400 tracking-widest">Showing {{ filteredOwners.length }} items</p>
-        <div class="flex gap-1.5">
-          <button class="w-8 h-8 flex items-center justify-center bg-white border border-gray-200 text-gray-400 rounded-md hover:border-[#b66dff] hover:text-[#b66dff] transition-all">
+      <div class="px-8 py-5 border-t border-gray-50 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-50/20">
+        <p class="text-[10px] font-bold text-gray-400 tracking-[0.2em] uppercase italic">Menampilkan {{ filteredOwners.length }} unit bisnis</p>
+        <div class="flex gap-2">
+          <button class="w-8 h-8 flex items-center justify-center bg-white border border-gray-100 text-gray-400 rounded-xl hover:border-[#b66dff] hover:text-[#b66dff] transition-all">
             <ChevronLeft :size="14" />
           </button>
-          <button class="w-8 h-8 flex items-center justify-center bg-[#b66dff] text-white rounded-md text-xs font-bold shadow-sm">1</button>
-          <button class="w-8 h-8 flex items-center justify-center bg-white border border-gray-200 text-gray-500 rounded-md text-xs font-bold hover:border-[#b66dff] hover:text-[#b66dff] transition-all">2</button>
-          <button class="w-8 h-8 flex items-center justify-center bg-white border border-gray-200 text-gray-400 rounded-md hover:border-[#b66dff] hover:text-[#b66dff] transition-all">
+          <button class="w-8 h-8 flex items-center justify-center bg-[#b66dff] text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-500/20">1</button>
+          <button class="w-8 h-8 flex items-center justify-center bg-white border border-gray-100 text-gray-400 rounded-xl hover:border-[#b66dff] hover:text-[#b66dff] transition-all">
             <ChevronRight :size="14" />
           </button>
         </div>
@@ -252,40 +318,89 @@ const handleImpersonate = (owner: any) => {
 
     <!-- Add Owner Modal -->
     <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in">
-            <div class="p-6 border-b border-gray-50 flex items-center justify-between bg-white px-8">
-                <h3 class="text-lg font-bold text-gray-800">Provision new tenant</h3>
-                <button @click="showAddModal = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-300">
+            <div class="p-8 border-b border-gray-50 flex items-center justify-between bg-white">
+                <h3 class="text-lg font-bold text-gray-800 tracking-tight">Provision unit baru</h3>
+                <button @click="showAddModal = false" class="text-gray-300 hover:text-gray-600 transition-colors">
                     <X :size="20" />
                 </button>
             </div>
             <div class="p-8 space-y-6">
                 <div>
-                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1">Business name</label>
-                    <input v-model="newOwner.name" type="text" class="w-full bg-gray-50 border border-gray-100 rounded-md px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#b66dff]/10 focus:border-[#b66dff] transition-all" placeholder="e.g. Maju Jaya Corp" />
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1">Primary email</label>
-                    <input v-model="newOwner.email" type="email" class="w-full bg-gray-50 border border-gray-100 rounded-md px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#b66dff]/10 focus:border-[#b66dff] transition-all" placeholder="owner@company.com" />
+                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Nama bisnis</label>
+                    <input v-model="newOwner.name" type="text" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all" placeholder="misal: Maju Jaya Corp" />
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1">Industry sector</label>
-                        <select v-model="newOwner.category" class="w-full bg-gray-50 border border-gray-100 rounded-md px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#b66dff]/10 focus:border-[#b66dff] transition-all">
+                        <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Sektor</label>
+                        <select v-model="newOwner.category" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all cursor-pointer">
                             <option v-for="cat in categories.filter(c => c !== 'All')" :key="cat" :value="cat">{{ cat }}</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1">Subscription tier</label>
-                        <select v-model="newOwner.plan" class="w-full bg-gray-50 border border-gray-100 rounded-md px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#b66dff]/10 focus:border-[#b66dff] transition-all">
-                            <option v-for="plan in plans" :key="plan" :value="plan">{{ plan }}</option>
+                        <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Tier paket</label>
+                        <select v-model="newOwner.subscription_plan_id" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all cursor-pointer">
+                            <option v-for="plan in availablePlans" :key="plan.id" :value="plan.id">{{ plan.name }}</option>
                         </select>
                     </div>
                 </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Nama Owner</label>
+                    <input v-model="newOwner.owner_name" type="text" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all" placeholder="misal: Nama Pemilik" />
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Email owner</label>
+                    <input v-model="newOwner.email" type="email" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all" placeholder="owner@company.com" />
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Password default</label>
+                    <input v-model="newOwner.password" type="password" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all" placeholder="••••••••" />
+                </div>
             </div>
-            <div class="p-6 bg-gray-50 flex gap-3 justify-end px-8">
-                <button @click="showAddModal = false" class="btn-secondary !bg-white">Cancel</button>
-                <button @click="handleAddOwner" class="btn-purple">Setup instance</button>
+            <div class="p-6 bg-gray-50/50 flex gap-3 justify-end px-8 border-t border-gray-50">
+                <button @click="showAddModal = false" class="btn-secondary !bg-white">Batal</button>
+                <button @click="handleAddOwner" class="btn-purple px-8">Setup instance</button>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Owner Modal -->
+    <div v-if="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-300">
+            <div class="p-8 border-b border-gray-50 flex items-center justify-between bg-white">
+                <h3 class="text-lg font-bold text-gray-800 tracking-tight">Edit Unit Bisnis</h3>
+                <button @click="showEditModal = false" class="text-gray-300 hover:text-gray-600 transition-colors">
+                    <X :size="20" />
+                </button>
+            </div>
+            <div class="p-8 space-y-6">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Nama bisnis</label>
+                    <input v-model="currentTenant.name" type="text" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all" />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Sektor</label>
+                        <select v-model="currentTenant.category" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all cursor-pointer">
+                            <option v-for="cat in categories.filter(c => c !== 'All')" :key="cat" :value="cat">{{ cat }}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Tier paket</label>
+                        <select v-model="currentTenant.subscription_plan_id" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all cursor-pointer">
+                            <option v-for="plan in availablePlans" :key="plan.id" :value="plan.id">{{ plan.name }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 tracking-widest mb-2 ml-1 uppercase">Status</label>
+                    <select v-model="currentTenant.status" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-[#b66dff]/5 focus:border-[#b66dff] transition-all cursor-pointer">
+                        <option v-for="st in statuses.filter(s => s !== 'All')" :key="st" :value="st.toLowerCase()">{{ st }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="p-6 bg-gray-50/50 flex gap-3 justify-end px-8 border-t border-gray-50">
+                <button @click="showEditModal = false" class="btn-secondary !bg-white">Batal</button>
+                <button @click="handleUpdateTenant" class="btn-purple px-8">Simpan Perubahan</button>
             </div>
         </div>
     </div>

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 @theme {
     --color-primary: #b66dff;
@@ -15,7 +16,7 @@
 
 @layer base {
     html, body, #app {
-        @apply h-full w-full overflow-hidden m-0 p-0 box-border;
+        @apply h-full w-full m-0 p-0 box-border;
     }
 
     * {
@@ -24,7 +25,7 @@
 
     body {
         font-family: 'Roboto', sans-serif;
-        @apply bg-[#f2f2f9] text-gray-700 tracking-[0.015em] leading-relaxed;
+        @apply bg-[#f2f2f9] text-gray-700 tracking-[0.015em] leading-relaxed overflow-y-auto;
     }
     
     h1, h2, h3, h4, h5, h6 {
@@ -147,3 +148,197 @@
     0% { opacity: 0; transform: translateY(10px); }
     100% { opacity: 1; transform: translateY(0); }
 }
+
+/* ============================================================
+   RETAIL MODULE — Commerce OS Design System
+   Scoped to .retail-scope to avoid conflicts with purple admin
+   ============================================================ */
+
+.retail-scope {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Retail Cards */
+.retail-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.retail-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border-color: #cbd5e1;
+}
+
+/* Retail KPI Card */
+.retail-kpi-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    padding: 20px 24px;
+    transition: all 0.25s ease;
+}
+.retail-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
+
+/* Retail Buttons */
+.retail-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+}
+.retail-btn-primary:hover {
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+}
+.retail-btn-primary:active { 
+    transform: translateY(0); 
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+}
+
+.retail-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.retail-btn-secondary:hover {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #94a3b8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.retail-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    background: transparent;
+    color: #94a3b8;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 7px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.retail-btn-ghost:hover {
+    background: #f1f5f9;
+    color: #6366f1;
+}
+
+/* Retail Sidebar Items */
+.retail-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.retail-sidebar-item:hover {
+    background: rgba(255,255,255,0.07);
+    color: #e2e8f0;
+}
+.retail-sidebar-item.active {
+    background: rgba(99,102,241,0.2);
+    color: #a5b4fc;
+    font-weight: 600;
+}
+
+/* Retail Table */
+.retail-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+}
+.retail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Inter', sans-serif;
+}
+.retail-table thead tr {
+    border-bottom: 1px solid #f1f5f9;
+    background: #f8fafc;
+}
+.retail-table th {
+    padding: 11px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    text-align: left;
+    white-space: nowrap;
+}
+.retail-table td {
+    padding: 13px 16px;
+    font-size: 13.5px;
+    color: #334155;
+    border-bottom: 1px solid #f8fafc;
+    vertical-align: middle;
+}
+.retail-table tbody tr:last-child td { border-bottom: none; }
+.retail-table tbody tr:hover td { background: #f8fafc; }
+
+/* Retail Badges */
+.retail-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.retail-badge-green  { background: #dcfce7; color: #16a34a; }
+.retail-badge-red    { background: #fee2e2; color: #dc2626; }
+.retail-badge-amber  { background: #fef9c3; color: #ca8a04; }
+.retail-badge-indigo { background: #e0e7ff; color: #4338ca; }
+.retail-badge-slate  { background: #f1f5f9; color: #64748b; }
+
+/* Retail Scrollbar */
+.retail-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+.retail-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.retail-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+.retail-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
