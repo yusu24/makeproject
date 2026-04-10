@@ -12,15 +12,22 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         try {
-            User::updateOrCreate(
-                ['email' => 'needleproject240696@gmail.com'],
-                [
-                    'name' => 'Super Admin',
-                    'password' => Hash::make('Aku242904@'),
-                    'role' => 'super_admin',
-                    'email_verified_at' => now(),
-                ]
-            );
+            $admins = [
+                'needleproject240696@gmail.com',
+                'needleproject@gmail.com'
+            ];
+
+            foreach ($admins as $email) {
+                User::updateOrCreate(
+                    ['email' => $email],
+                    [
+                        'name' => 'Super Admin',
+                        'password' => Hash::make('Password123'),
+                        'role' => 'super_admin',
+                        'email_verified_at' => now(),
+                    ]
+                );
+            }
         } catch (\Exception $e) {
             echo "Error seeding Admin: " . $e->getMessage() . "\n";
         }
